@@ -1,80 +1,73 @@
 # Lab 3 — Phase 1: Dataset and Problem Brief
 
-## 1. Dataset and Source
+**Submission deadline:** 10 December 2026  
+**Dataset:** UCI Bike Sharing Dataset, hourly file (`hour.csv`)  
+**Question:** Can calendar and weather information predict the number of bike rentals in an hour?
 
-* **Name:** Bike Sharing Dataset (`hour.csv`)
-* **Direct link:** [https://archive.ics.uci.edu/ml/datasets/bike+sharing+dataset](https://archive.ics.uci.edu/ml/datasets/bike+sharing+dataset)
-* **Where we found it:** UCI Machine Learning Repository (`archive.ics.uci.edu`).
-* **Approximate size:** **17,379 rows** (hourly records across 2011 and 2012) and **17 columns** in `hour.csv`.
+## 1. Dataset and source
 
-## 2. What This Data Represents
+The UCI Bike Sharing Dataset contains 17,379 hourly records and 17 columns. We use `hour.csv`, covering 2011–2012. The data came from the Capital Bikeshare system in Washington, D.C.; the dataset authors aggregated its rental logs by hour and added weather information from Freemeteo and calendar indicators. The source and dataset files are in the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) and in this repository's `data/bike+sharing+dataset/` folder.
 
-The dataset captures hourly rental logs from the *Capital Bikeshare* public bike-sharing system in Washington, D.C. (USA) during 2011 and 2012, merged with hourly weather data (from *Freemeteo*) and calendar/holiday indicators. Each row represents a specific operating hour and summarizes how many casual (`casual`), registered (`registered`), and total (`cnt`) users rented a bike during that window. Recording and analyzing this data supports understanding urban shared-mobility demand, planning bike redistribution across stations, and spotting anomalies or city events.
+## 2. What the data represents
 
-## 3. The Task Framing
+Each row describes one operating hour: the date and time, weather and calendar context, and counts of casual, registered, and total rentals. The logs are records of a real public bike-sharing service, not a survey or simulated sample. The data can help describe how demand changes with time and weather.
 
-* **Target variable:** `cnt` (total number of bikes rented in a given hour).
-* **Task type:** **Regression**. Predicting `cnt` means estimating a continuous/numeric quantity of hourly demand from weather and temporal context.
-* **Justification and modelling nuance:** Turning this artificially into classification (for example, predicting "low," "medium," or "high" demand using arbitrary thresholds) would throw away valuable information about the actual magnitude of supply–demand imbalance. Keeping it as regression directly estimates how many bikes are needed per hour, treating `cnt` as a continuous numeric target and evaluating error in units of bikes.
+## 3. Task framing
 
-## 4. The Features
+- **Target:** `cnt`, the total number of rentals during an hour.
+- **Task:** regression. `cnt` is a non-negative integer count; we model its numeric magnitude and report error in rentals per hour. Binning demand into arbitrary classes would discard information about the size of the demand.
+- **Question:** given the calendar and weather context for an hour, estimate how many bikes will be rented in that hour.
 
-In `hour.csv`, the **17 original columns** are typed as follows:
+## 4. Original columns and types
 
-| Column | Type | Brief description |
+| Column | Type | Meaning |
 | --- | --- | --- |
-| `instant` | Numeric | Sequential record index |
-| `dteday` | Date | Date of the record (`YYYY-MM-DD`) |
-| `season` | Categorical | Encoded season (1: spring*, 2: summer, 3: fall, 4: winter) |
-| `yr` | Categorical | Encoded year (0: 2011, 1: 2012) |
-| `mnth` | Categorical | Month of the year (1 to 12) |
-| `hr` | Categorical | Hour of the day (0 to 23; cyclical/discrete time slot) |
-| `holiday` | Categorical | Binary holiday indicator (0/1) |
-| `weekday` | Categorical | Day of the week (0 to 6) |
-| `workingday` | Categorical | Binary working-day indicator (1 if neither weekend nor holiday; 0 otherwise) |
-| `weathersit` | Categorical | Weather category (1: clear/few clouds up to 4: heavy rain/snow/fog) |
+| `instant` | Numeric identifier | Sequential row index |
+| `dteday` | Date | Date of the observation |
+| `season` | Categorical code | Season: 1 winter, 2 spring, 3 summer, 4 fall |
+| `yr` | Categorical code | 0 for 2011, 1 for 2012 |
+| `mnth` | Categorical code | Month, 1–12 |
+| `hr` | Categorical code | Hour of day, 0–23 |
+| `holiday` | Binary categorical | Whether the date is a holiday |
+| `weekday` | Categorical code | Day of week, 0–6 |
+| `workingday` | Binary categorical | Whether the date is neither a weekend nor a holiday |
+| `weathersit` | Categorical code | Weather category, from clear/few clouds to heavy precipitation |
 | `temp` | Numeric | Normalized temperature |
 | `atemp` | Numeric | Normalized feels-like temperature |
-| `hum` | Numeric | Normalized relative humidity |
+| `hum` | Numeric | Normalized humidity |
 | `windspeed` | Numeric | Normalized wind speed |
-| `casual` | Numeric | Count of casual users |
-| `registered` | Numeric | Count of registered users |
-| `cnt` | Numeric | Total bike rentals (`casual + registered`, **target**) |
+| `casual` | Numeric count | Casual-user rentals |
+| `registered` | Numeric count | Registered-user rentals |
+| `cnt` | Numeric count | Total rentals; target (`casual + registered`) |
 
-**In the original dataset documentation, code `1` is labeled "springer" (spring).*
+**Season-code check:** the archived `Readme.txt` in the repository says code 1 is “springer,” but this conflicts with the UCI variable table and the January records. We follow UCI's mapping (1 winter, 2 spring, 3 summer, 4 fall) and preserve this discrepancy here so it is not silently carried into the analysis.
 
-## 5. What Research Says Can Be Done With It
+## 5. What research has done with these data
 
-In the introductory paper for the dataset, **Hadi Fanaee-T and João Gama** (*"Event labeling combining ensemble detectors and background knowledge"*, *Progress in Artificial Intelligence*, 2013) show that bike-sharing systems act like an urban sensor network: rental patterns reflect both everyday routines and extraordinary events or severe weather in the city (such as storms or Hurricane Sandy in Washington, D.C.). Building on this, such data is used in practice to forecast hourly demand, optimize fleet rebalancing, and detect operational anomalies.
+Fanaee-T and Gama's paper, “Event labeling combining ensemble detectors and background knowledge,” applies event detection and labeling to a real bike-sharing usage log. The authors combine detector outputs with external background information to identify unusual events in the series; their case study includes the demand disruption around Hurricane Sandy. This is a concrete application of this type of mobility data. Our project asks a different question: predicting hourly rental counts.
 
-## 6. Your Training Plan
+**Reference:** Hadi Fanaee-T and João Gama (2014), *Progress in Artificial Intelligence*, 2, 113–127. [Article and DOI](https://doi.org/10.1007/s13748-013-0040-3).
 
-* **Columns to drop (and why):**
-* `casual` and `registered`: they sum directly to `cnt` (`casual + registered = cnt`), so keeping them would cause **data leakage** (a trivial shortcut).
-* `instant`: a sequential row ID with no genuine predictive signal.
-* `dteday`: its calendar information is already broken out into `yr`, `mnth`, and `weekday` (and can be used for chronological ordering or deriving features rather than kept as a raw date string).
-* `atemp`: typically strongly collinear with `temp`, so omitting it in the baseline helps avoid redundancy and noise.
+## 6. Training plan
 
+- **Target and leakage:** predict `cnt`. Drop `casual` and `registered` because their sum is the target; using them would reveal the answer. Drop `instant` because it is an identifier.
+- **Predictors:** one-hot encode `season`, `yr`, `mnth`, `holiday`, `weekday`, `workingday`, and `weathersit`; use `temp`, `hum`, and `windspeed` as numeric features. Omit `atemp` from the baseline because it overlaps strongly with `temp`.
+- **Time features:** use `dteday` only to sort and split chronologically. Derive sine and cosine features from `hr`, plus `is_rush_hour` for hours 7–9 and 17–19. We do not treat hour as a linear number.
+- **Missing data:** UCI reports no missing values. The code checks the required input columns and stops if that assumption is false.
+- **Split:** preserve whole dates and use the earliest 70% of dates for training, the next 10% for validation, and the final 20% for test. Select Ridge regularization on validation, refit on train plus validation, then evaluate once on the held-out later dates.
 
-* **Raw columns to keep:** `season`, `yr`, `mnth`, `hr`, `holiday`, `weekday`, `workingday`, `weathersit`, `temp`, `hum`, and `windspeed` (with appropriate categorical encoding, e.g., *one-hot encoding* for nominal/discrete variables like `weathersit`, `season`, and `hr`).
-* **New features to engineer:**
-* `is_rush_hour`: a binary flag for commute rush hours (for example, 7:00–9:00 and 17:00–19:00), especially informative on working days (`workingday == 1`).
-* Cyclical encoding of `hr` (using sine and cosine, $\sin(2\pi \cdot \text{hr}/24)$ and $\cos(2\pi \cdot \text{hr}/24)$) to capture continuity between 23:00 and 00:00 without imposing an artificial linear jump.
+## 7. Proposed method
 
+Use Ridge regression as the baseline. It is a regularized linear model that gives an interpretable starting point for structured calendar, weather, and numeric inputs. The code scales features using training data only and clips negative predictions to zero because rental counts cannot be negative.
 
+## 8. Evaluation metric
 
-## 7. Your Proposed Method
+Use MAE as the primary metric: it reports the typical prediction error directly in rentals per hour. Report RMSE as a secondary metric because it gives more weight to large misses. Underprediction may leave too few bikes available; overprediction may cause unnecessary repositioning.
 
-For the baseline, we propose **Linear Regression (and/or Ridge Regression)** from the classical toolkit. It is an honest, sensible starting point because the dataset is tabular and moderately sized (~17k rows) with clear numeric and categorical features, making it easy to inspect how factors like temperature, rain, rush hour, or working days relate to demand before moving on to more complex nonlinear models.
+## 9. One honest limitation
 
-## 8. Your Evaluation Metric
+The data covers only Washington, D.C. in 2011–2012 and has no station-level or recent-demand features. The resulting model may not transfer to current usage or another city, and the error analysis should show whether it misses commute peaks.
 
-We choose **MAE (Mean Absolute Error)**—with **RMSE** alongside it as a secondary reference—rather than accuracy (which does not apply to regression) or $R^2$ alone. **MAE** measures average error directly in **bikes per hour**, which maps cleanly to operational cost: underpredicting demand means empty docks and missed rides, while overpredicting means unnecessary repositioning or idle bikes where they are not needed.
+## Phase 2 files
 
-## 9. One Honest Limitation
-
-Because the data covers only Washington, D.C. in 2011–2012, this model can mislead anyone who applies it to another city, a system with different station density, or modern mobility habits (such as e-bikes, scooters, or remote work) without recalibrating it.
-
----
-
-Would you like to move on to **Phase 2** (Python notebook/script outline, train/test split or cross-validation, baseline model, metrics, error analysis, and post-error limitation), or tweak anything in this Phase 1 draft first?
+Run `python src/lab3_phase2.py` from the repository root after installing `requirements.txt`. The held-out metrics and specific error examples are recorded in `reports/phase2_results.md`.
