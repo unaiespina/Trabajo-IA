@@ -2,7 +2,7 @@
 
 ## Setup
 
-We predict `cnt`, the total hourly rental count, with Ridge regression. We remove `casual` and `registered` because together they equal the target, and remove `instant` because it is a row ID. We omit `atemp` from the baseline because it overlaps with `temp). We use calendar/weather categories, normalized temperature, humidity, and wind speed; derive hour sine/cosine and a rush-hour flag; and use the date only for sorting and splitting.
+We predict `cnt`, the total hourly rental count, with Ridge regression. We remove `casual` and `registered` because together they equal the target, and remove `instant` because it is a row ID. We omit `atemp` from the baseline because it overlaps with `temp`. We use calendar/weather categories, normalized temperature, humidity, and wind speed; derive hour sine/cosine and a rush-hour flag; and use the date only for sorting and splitting.
 
 The chronological split keeps all observations from a date together:
 
@@ -12,7 +12,7 @@ The chronological split keeps all observations from a date together:
 | Validation | 2012-05-26 to 2012-08-06 | 1,752 |
 | Test | 2012-08-07 onward | 3,488 |
 
-We compare Ridge `alpha` values 0.1, 1, 10, and 100 using validation MAE, select the lowest MAE, refit on train plus validation, then evaluate once on the held-out test period. `alpha=100) was selected (validation MAE 115.10 rentals/hour). Predictions are clipped at zero because demand cannot be negative.
+We compare Ridge `alpha` values 0.1, 1, 10, and 100 using validation MAE, select the lowest MAE, refit on train plus validation, then evaluate once on the held-out test period. `alpha=100` was selected (validation MAE 115.10 rentals/hour). Predictions are clipped at zero because demand cannot be negative.
 
 ## Held-out performance
 
