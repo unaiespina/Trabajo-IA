@@ -26,4 +26,4 @@ The hourly file has 17,379 rows and 17 columns and covers Capital Bikeshare in W
 
 ## Data note
 
-The archived dataset `Readme.txt` describes `season=1) as spring, but the UCI variable table and January rows support the mapping used in this project: 1 winter, 2 spring, 3 summer, 4 fall. The discrepancy and modeling decision are documented in [README2.TXT](README2.TXT).
+The archived dataset `Readme.txt` describes `season=1` as spring, but the UCI variable table and January rows support the mapping used in this project: 1 winter, 2 spring, 3 summer, 4 fall. The discrepancy and modeling decision are documented in [README2.TXT](README2.TXT).
