@@ -51,7 +51,7 @@ Fanaee-T and Gama's paper, “Event labeling combining ensemble detectors and ba
 ## 6. Training plan
 
 - **Target and leakage:** predict `cnt`. Drop `casual` and `registered` because their sum is the target; using them would reveal the answer. Drop `instant` because it is an identifier.
-- **Predictors:** one-hot encode `season`, `yr`, `mnth`, `holiday`, `weekday`, `workingday`, and `weathersit`; use `temp`, `hum`, and `windspeed) as numeric features. Omit `atemp` from the baseline because it overlaps strongly with `temp`.
+- **Predictors:** one-hot encode `season`, `yr`, `mnth`, `holiday`, `weekday`, `workingday`, and `weathersit`; use `temp`, `hum`, and `windspeed` as numeric features. Omit `atemp` from the baseline because it overlaps strongly with `temp`.
 - **Time features:** use `dteday` only to sort and split chronologically. Derive sine and cosine features from `hr`, plus `is_rush_hour` for hours 7–9 and 17–19. We do not treat hour as a linear number.
 - **Missing data:** UCI reports no missing values. The code checks the required input columns and stops if that assumption is false.
 - **Split:** preserve whole dates and use the earliest 70% of dates for training, the next 10% for validation, and the final 20% for test. Select Ridge regularization on validation, refit on train plus validation, then evaluate once on the held-out later dates.
